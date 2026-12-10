@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dogeared</title>
-<meta name="claude:search" content="Dogeared is a book-shelf and reading tracker with a green theme. You sign up, pick favorite genres, search and add books to your shelf, then view your shelf. Also known as a bookshelf app or reading list, similar to Goodreads-style onboarding.">
+<meta name="claude:search" content="Dogeared is a book-shelf and reading tracker with a green theme. You sign up, pick favorite genres, search and add books to your shelf, mark them reading or finished, and manage your profile. Also known as a bookshelf app or reading list, with Goodreads-style onboarding.">
 <style>
   :root {
     --green-900: #0f2d1d;
@@ -21,41 +21,33 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #d9ebdf;
-    min-height: 100vh;
-    display: flex; align-items: center; justify-content: center;
-    padding: 24px;
+    background: #d9ebdf; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
   }
   .phone {
-    width: 390px; height: 800px; max-height: 100vh;
-    border-radius: 44px; overflow: hidden; position: relative;
-    box-shadow: 0 30px 60px rgba(15,45,29,.35);
-    background: var(--green-900);
-    color: var(--cream);
-    display: flex; flex-direction: column;
+    width: 390px; height: 800px; max-height: calc(100vh - 48px); border-radius: 44px; overflow: hidden;
+    position: relative; box-shadow: 0 30px 60px rgba(15,45,29,.35);
+    background: var(--green-900); color: var(--cream); display: flex; flex-direction: column;
   }
   .status {
     height: 44px; display: flex; align-items: center; justify-content: space-between;
     padding: 0 28px; font-size: 14px; font-weight: 600; flex-shrink: 0;
   }
-  .screen { flex: 1; display: none; flex-direction: column; padding: 8px 24px 28px; overflow-y: auto; }
+  .screen { flex: 1; display: none; flex-direction: column; padding: 8px 24px 20px; overflow-y: auto; min-height: 0; }
   .screen.active { display: flex; }
 
   /* Welcome */
   .welcome { background: var(--green-500); color: var(--ink); align-items: center; }
-  .welcome h1 {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 52px; color: var(--green-900); margin-top: 28px; letter-spacing: -1px;
-  }
+  .welcome h1 { font-family: Georgia, "Times New Roman", serif; font-size: 52px; color: var(--green-900); margin-top: 28px; letter-spacing: -1px; }
   .mascot {
-    margin: 36px 0 24px; width: 230px; height: 230px; border-radius: 50%;
-    background: var(--green-300); display: flex; align-items: center; justify-content: center;
-    font-size: 110px; position: relative;
+    margin: 36px 0 24px; width: 230px; height: 230px; border-radius: 50%; background: var(--green-300);
+    display: flex; align-items: center; justify-content: center; font-size: 110px; position: relative;
   }
-  .mascot::after {
-    content: "🔖"; position: absolute; right: 10px; bottom: 14px; font-size: 52px;
-  }
+  .mascot::after { content: "🔖"; position: absolute; right: 10px; bottom: 14px; font-size: 52px; }
   .welcome .spacer { flex: 1; }
+  .welcome .btn { width: 100%; }
+
+  /* Buttons */
   .btn {
     width: 100%; border: 2px solid transparent; border-radius: 999px; padding: 16px;
     font-size: 17px; font-weight: 600; cursor: pointer; font-family: inherit;
@@ -67,265 +59,559 @@
   .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
   .btn-ghost { background: transparent; color: var(--green-900); border-color: var(--green-900); margin-top: 12px; }
   .btn-ghost:hover { background: rgba(15,45,29,.08); }
-  .btn-dark { background: var(--green-300); color: var(--ink); }
-
-  /* Forms */
+  .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); margin-top: 12px; }
   .back {
-    background: none; border: none; color: var(--green-300); font-size: 15px;
-    cursor: pointer; align-self: flex-start; font-family: inherit; padding: 8px 0;
+    background: none; border: none; color: var(--green-300); font-size: 15px; cursor: pointer;
+    align-self: flex-start; font-family: inherit; padding: 8px 0;
   }
-  h2 { font-size: 30px; font-weight: 700; margin: 8px 0 24px; line-height: 1.15; }
-  .field {
-    background: var(--green-800); border: 2px solid transparent; border-radius: 16px;
-    padding: 12px 16px; margin-bottom: 14px;
-  }
+  h2 { font-size: 30px; font-weight: 700; margin: 8px 0 22px; line-height: 1.15; }
+  h3 { font-size: 16px; font-weight: 600; }
+  .footer-btn { margin-top: auto; padding-top: 16px; }
+  .global-err { color: var(--danger); font-size: 14px; min-height: 20px; margin: 4px 4px 10px; }
+
+  /* Fields */
+  .field { background: var(--green-800); border: 2px solid transparent; border-radius: 16px; padding: 12px 16px; margin-bottom: 14px; }
   .field.error { border-color: var(--danger); }
   .field label { display: block; font-size: 12px; color: var(--green-300); margin-bottom: 4px; }
   .field input {
-    width: 100%; background: transparent; border: none; outline: none;
-    color: var(--cream); font-size: 16px; font-family: inherit;
+    width: 100%; background: transparent; border: none; outline: none; color: var(--cream);
+    font-size: 16px; font-family: inherit;
   }
   .err-msg { color: var(--danger); font-size: 12px; margin: -8px 4px 12px; min-height: 14px; }
-  .footer-btn { margin-top: auto; }
 
-  /* Genres */
+  /* Chips */
   .chips { display: flex; flex-wrap: wrap; gap: 10px; }
   .chip {
-    border: none; border-radius: 999px; padding: 10px 16px; font-size: 15px; font-weight: 500;
+    border: none; border-radius: 999px; padding: 9px 15px; font-size: 14px; font-weight: 500;
     background: var(--green-800); color: var(--green-200); cursor: pointer; font-family: inherit;
-    transition: background .15s, color .15s;
   }
   .chip.on { background: var(--lime); color: var(--ink); }
+  .hint { font-size: 13px; color: var(--green-300); margin-bottom: 14px; }
 
-  /* Books */
-  .search {
-    background: var(--green-800); border-radius: 16px; padding: 12px 16px; margin-bottom: 16px;
-    font-size: 15px;
-  }
+  /* Catalog / books */
+  .search { background: var(--green-800); border-radius: 16px; padding: 12px 16px; margin-bottom: 12px; }
   .search input {
-    width: 100%; background: transparent; border: none; outline: none; color: var(--cream);
-    font-size: 15px; font-family: inherit;
+    width: 100%; background: transparent; border: none; outline: none; color: var(--cream); font-size: 15px; font-family: inherit;
   }
-  .book-list { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; flex: 1; }
-  .book {
-    display: flex; gap: 14px; align-items: center; background: var(--green-800);
-    border-radius: 18px; padding: 12px;
-  }
+  .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 4px; }
+  .filters .chip { white-space: nowrap; padding: 7px 13px; font-size: 13px; }
+  .book-list { display: flex; flex-direction: column; gap: 12px; }
+  .book { display: flex; gap: 14px; align-items: center; background: var(--green-800); border-radius: 18px; padding: 12px; }
   .cover {
-    width: 62px; height: 86px; border-radius: 8px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center; font-size: 28px;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+    width: 62px; height: 86px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center;
+    justify-content: center; font-size: 28px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
   }
   .book-info { flex: 1; min-width: 0; }
-  .book-info h3 { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .book-info h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .book-info p { font-size: 13px; color: var(--green-300); margin: 2px 0 8px; }
-  .add {
-    border: none; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600;
-    background: transparent; color: var(--lime); border: 1.5px solid var(--lime); cursor: pointer; font-family: inherit;
+  .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    border: 1.5px solid var(--lime); border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600;
+    background: transparent; color: var(--lime); cursor: pointer; font-family: inherit;
   }
-  .add.added { background: var(--lime); color: var(--ink); }
-  .finish-bar { padding-top: 16px; }
+  .pill.on { background: var(--lime); color: var(--ink); }
+  .pill.muted { border-color: var(--green-300); color: var(--green-300); }
+  .empty { color: var(--green-300); font-size: 15px; padding: 28px 8px; text-align: center; }
 
   /* Home */
-  .home-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-  .home-top h2 { margin: 0; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .top h2 { margin: 0; }
   .avatar {
     width: 42px; height: 42px; border-radius: 50%; background: var(--lime); color: var(--ink);
-    display: flex; align-items: center; justify-content: center; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;
   }
-  .shelf-title { font-size: 14px; color: var(--green-300); margin: 18px 0 10px; text-transform: uppercase; letter-spacing: 1px; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 8px; }
-  .stat { background: var(--green-800); border-radius: 16px; padding: 14px; text-align: center; }
+  .stat { background: var(--green-800); border-radius: 16px; padding: 14px 8px; text-align: center; }
   .stat b { display: block; font-size: 22px; color: var(--lime); }
   .stat span { font-size: 12px; color: var(--green-300); }
-  .empty { color: var(--green-300); font-size: 15px; padding: 24px 0; text-align: center; }
-  .tabbar {
-    height: 70px; background: var(--green-800); display: flex; justify-content: space-around;
-    align-items: center; flex-shrink: 0; font-size: 22px;
+  .section-title { font-size: 13px; color: var(--green-300); margin: 18px 0 10px; text-transform: uppercase; letter-spacing: 1px; }
+  .x-btn { background: none; border: none; color: var(--green-300); font-size: 18px; cursor: pointer; padding: 4px; }
+
+  /* Tabbar */
+  .tabbar { height: 72px; background: var(--green-800); display: none; justify-content: space-around; align-items: center; flex-shrink: 0; }
+  .tabbar.show { display: flex; }
+  .tabbar button {
+    background: none; border: none; color: var(--cream); opacity: .5; font-size: 13px; cursor: pointer;
+    font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px;
   }
-  .tabbar span { opacity: .5; }
-  .tabbar span.on { opacity: 1; }
+  .tabbar button .ico { font-size: 22px; }
+  .tabbar button.on { opacity: 1; color: var(--lime); font-weight: 600; }
+  .toast {
+    position: absolute; left: 24px; right: 24px; bottom: 88px; background: var(--lime); color: var(--ink);
+    padding: 12px 16px; border-radius: 14px; font-size: 14px; font-weight: 600; text-align: center;
+    opacity: 0; transition: opacity .25s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 <div class="phone">
   <div class="status"><span>9:41</span><span>●●● ▮</span></div>
 
-  <!-- 1. Welcome -->
+  <!-- Welcome -->
   <section class="screen welcome active" id="s-welcome">
     <h1>Dogeared</h1>
     <div class="mascot">🐶</div>
     <div class="spacer"></div>
-    <button class="btn btn-primary" onclick="go('s-signup')">Sign up</button>
-    <button class="btn btn-ghost" onclick="go('s-login')">Log in</button>
+    <button class="btn btn-primary" data-go="s-signup">Sign up</button>
+    <button class="btn btn-ghost" data-go="s-login">Log in</button>
   </section>
 
-  <!-- 2. Sign up -->
+  <!-- Sign up -->
   <section class="screen" id="s-signup">
-    <button class="back" onclick="go('s-welcome')">‹ Back</button>
+    <button class="back" data-go="s-welcome">‹ Back</button>
     <h2>Create an account</h2>
-    <div class="field" id="f-name"><label>Full name</label><input id="name" placeholder="Ava Worm" oninput="validateSignup()"></div>
+    <div class="field" id="f-name"><label>Full name</label><input id="name" autocomplete="off" placeholder="Ava Worm"></div>
     <div class="err-msg" id="e-name"></div>
-    <div class="field" id="f-email"><label>Email address</label><input id="email" placeholder="ava@bookworm.com" oninput="validateSignup()"></div>
+    <div class="field" id="f-email"><label>Email address</label><input id="email" autocomplete="off" placeholder="ava@bookworm.com"></div>
     <div class="err-msg" id="e-email"></div>
-    <div class="field" id="f-pass"><label>Password</label><input id="pass" type="password" placeholder="At least 8 characters" oninput="validateSignup()"></div>
+    <div class="field" id="f-pass"><label>Password</label><input id="pass" type="password" placeholder="At least 8 characters"></div>
     <div class="err-msg" id="e-pass"></div>
+    <div class="global-err" id="e-signup"></div>
     <div class="footer-btn">
-      <button class="btn btn-primary" id="next-genres" disabled onclick="go('s-genres')">Next: Genres →</button>
+      <button class="btn btn-primary" id="btn-signup" disabled>Next: Genres →</button>
     </div>
   </section>
 
-  <!-- 2b. Log in -->
+  <!-- Log in -->
   <section class="screen" id="s-login">
-    <button class="back" onclick="go('s-welcome')">‹ Back</button>
+    <button class="back" data-go="s-welcome">‹ Back</button>
     <h2>Welcome back</h2>
-    <div class="field"><label>Email address</label><input placeholder="ava@bookworm.com"></div>
-    <div class="field"><label>Password</label><input type="password" placeholder="••••••••"></div>
+    <div class="field"><label>Email address</label><input id="l-email" autocomplete="off" placeholder="ava@bookworm.com"></div>
+    <div class="field"><label>Password</label><input id="l-pass" type="password" placeholder="••••••••"></div>
+    <div class="global-err" id="e-login"></div>
     <div class="footer-btn">
-      <button class="btn btn-primary" onclick="go('s-home')">Log in</button>
+      <button class="btn btn-primary" id="btn-login">Log in</button>
     </div>
   </section>
 
-  <!-- 3. Genres -->
+  <!-- Onboarding: genres -->
   <section class="screen" id="s-genres">
-    <button class="back" onclick="go('s-signup')">‹ Back</button>
+    <button class="back" data-go="s-signup">‹ Back</button>
     <h2>Pick your favorite genres</h2>
-    <div class="chips" id="chips"></div>
+    <p class="hint">Choose at least one.</p>
+    <div class="chips" id="genre-chips"></div>
     <div class="footer-btn">
-      <button class="btn btn-primary" id="next-books" disabled onclick="buildBooks(); go('s-books')">Next: Books →</button>
+      <button class="btn btn-primary" id="btn-genres" disabled>Next: Books →</button>
     </div>
   </section>
 
-  <!-- 4. Add books -->
+  <!-- Onboarding: books -->
   <section class="screen" id="s-books">
-    <button class="back" onclick="go('s-genres')">‹ Back</button>
+    <button class="back" data-go="s-genres">‹ Back</button>
     <h2>Add books to your shelf</h2>
-    <div class="search"><input id="search" placeholder="Search books" oninput="renderBooks()"></div>
-    <div class="book-list" id="book-list"></div>
-    <div class="finish-bar">
-      <button class="btn btn-primary" onclick="finish()">Finish signing up</button>
+    <div class="search"><input id="ob-search" placeholder="Search books or authors" autocomplete="off"></div>
+    <div class="filters" id="ob-filters"></div>
+    <div class="book-list" id="ob-list"></div>
+    <div class="footer-btn">
+      <button class="btn btn-primary" id="btn-finish">Finish signing up</button>
     </div>
   </section>
 
-  <!-- 5. Home / shelf -->
+  <!-- Home -->
   <section class="screen" id="s-home">
-    <div class="home-top">
-      <h2 id="greet">Hi there</h2>
-      <div class="avatar" id="avatar">D</div>
+    <div class="top">
+      <div>
+        <h2 id="greet">Hi there</h2>
+      </div>
+      <div class="avatar" id="home-avatar">D</div>
     </div>
     <div class="stats">
       <div class="stat"><b id="st-shelf">0</b><span>On shelf</span></div>
-      <div class="stat"><b id="st-genres">0</b><span>Genres</span></div>
-      <div class="stat"><b>0</b><span>Finished</span></div>
+      <div class="stat"><b id="st-reading">0</b><span>Reading</span></div>
+      <div class="stat"><b id="st-finished">0</b><span>Finished</span></div>
     </div>
-    <div class="shelf-title">Your shelf</div>
-    <div class="book-list" id="shelf-list"></div>
+    <div class="section-title">Currently reading</div>
+    <div class="book-list" id="home-reading"></div>
+    <div class="section-title">Finished</div>
+    <div class="book-list" id="home-finished"></div>
   </section>
 
-  <div class="tabbar">
-    <span class="on">🏠</span><span>🔍</span><span>📚</span><span>👤</span>
-  </div>
+  <!-- Discover -->
+  <section class="screen" id="s-discover">
+    <div class="top"><h2>Discover</h2></div>
+    <div class="search"><input id="d-search" placeholder="Search books or authors" autocomplete="off"></div>
+    <div class="filters" id="d-filters"></div>
+    <div class="book-list" id="d-list"></div>
+  </section>
+
+  <!-- Profile -->
+  <section class="screen" id="s-profile">
+    <div class="top"><h2>Profile</h2><div class="avatar" id="prof-avatar">D</div></div>
+    <div class="field"><label>Name</label><input id="p-name" autocomplete="off"></div>
+    <div class="err-msg" id="e-p-name"></div>
+    <div class="section-title">Favorite genres</div>
+    <div class="chips" id="p-genres"></div>
+    <div class="footer-btn">
+      <button class="btn btn-primary" id="btn-save-name">Save name</button>
+      <button class="btn btn-danger" id="btn-logout">Log out</button>
+    </div>
+  </section>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="s-home"><span class="ico">🏠</span>Home</button>
+    <button data-tab="s-discover"><span class="ico">🔍</span>Discover</button>
+    <button data-tab="s-profile"><span class="ico">👤</span>Profile</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
 </div>
 
 <script>
-  const GENRES = ["Fiction","Romance","Thriller","Fantasy","Biography","History","Non-fiction",
+(function () {
+  "use strict";
+
+  var GENRES = ["Fiction","Romance","Thriller","Fantasy","Biography","History","Non-fiction",
     "Cyberpunk","Gothic Horror","Solarpunk","Dark Academia","Space Opera","LitRPG",
     "Weird West","Urban Fantasy","Cli-Fi","Domestic Noir"];
-  const BOOKS = [
-    { t: "The Unknown", a: "Jennie Xu", g: "#c9f3d6", e: "🌫️" },
-    { t: "Lucid Absolution", a: "Jennie Xu", g: "#d8f77a", e: "🟢" },
-    { t: "On The Contrary", a: "Jennie Xu", g: "#9be3b4", e: "🍒" },
-    { t: "Static Bloom", a: "Jennie Xu", g: "#3fa86e", e: "🌸" },
-    { t: "Moss & Lantern", a: "Ren Okafor", g: "#1d5a3b", e: "🏮" },
-    { t: "Quiet Orchard", a: "Mara Lindqvist", g: "#c9f3d6", e: "🍏" }
+
+  var CATALOG = [
+    { id: "b1", t: "The Unknown",      a: "Jennie Xu",       g: ["Fiction","Thriller"],          c: "#c9f3d6", e: "🌫️" },
+    { id: "b2", t: "Lucid Absolution", a: "Jennie Xu",       g: ["Cyberpunk","Thriller"],        c: "#d8f77a", e: "🟢" },
+    { id: "b3", t: "On The Contrary",  a: "Jennie Xu",       g: ["Romance","Fiction"],           c: "#9be3b4", e: "🍒" },
+    { id: "b4", t: "Static Bloom",     a: "Jennie Xu",       g: ["Solarpunk","Fantasy"],         c: "#3fa86e", e: "🌸" },
+    { id: "b5", t: "Moss & Lantern",   a: "Ren Okafor",      g: ["Fantasy","Urban Fantasy"],     c: "#1d5a3b", e: "🏮" },
+    { id: "b6", t: "Quiet Orchard",    a: "Mara Lindqvist",  g: ["Domestic Noir","Fiction"],     c: "#c9f3d6", e: "🍏" },
+    { id: "b7", t: "Salt Road Atlas",  a: "Ivo Marsh",       g: ["History","Biography"],         c: "#9be3b4", e: "🗺️" },
+    { id: "b8", t: "Glass Orbit",      a: "Nadia Feld",      g: ["Space Opera","LitRPG"],        c: "#d8f77a", e: "🪐" },
+    { id: "b9", t: "The Ink Cellar",   a: "Tomas Reyes",     g: ["Dark Academia","Gothic Horror"], c: "#3fa86e", e: "🕯️" },
+    { id: "b10", t: "Dust & Wires",    a: "Priya Anand",     g: ["Weird West","Cli-Fi"],         c: "#c9f3d6", e: "🤠" },
+    { id: "b11", t: "A Quiet Century", a: "Helen Brandt",    g: ["Non-fiction","History"],       c: "#9be3b4", e: "📜" },
+    { id: "b12", t: "Night Ledger",    a: "Sam Okoye",       g: ["Thriller","Gothic Horror"],    c: "#1d5a3b", e: "📖" }
   ];
-  const picked = new Set();
-  const shelf = new Set();
 
-  function go(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
-    if (id === 'b') return;
+  var STORAGE_KEY = "dogeared.v1";
+  var state = { users: {}, session: null };
+  var current = null;       // email of the account being signed up / logged in
+  var pendingGenres = [];   // genres chosen during onboarding
+  var obFilter = "All";
+  var dFilter = "All";
+
+  // ---------- storage ----------
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") state = Object.assign(state, parsed);
+      }
+    } catch (err) { /* storage unavailable: keep in-memory state */ }
+  }
+  function save() {
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+  }
+  function user() { return state.session ? state.users[state.session] : null; }
+
+  // ---------- helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function bookById(id) {
+    for (var i = 0; i < CATALOG.length; i++) if (CATALOG[i].id === id) return CATALOG[i];
+    return null;
+  }
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._h);
+    toast._h = setTimeout(function () { t.classList.remove("show"); }, 1600);
+  }
+  function firstName(name) { return (name || "").trim().split(/\s+/)[0] || "there"; }
+  function initial(name) { return (name || "D").trim().charAt(0).toUpperCase() || "D"; }
+
+  // ---------- navigation ----------
+  function show(id) {
+    var screens = document.querySelectorAll(".screen");
+    for (var i = 0; i < screens.length; i++) screens[i].classList.toggle("active", screens[i].id === id);
+    var tabs = ["s-home", "s-discover", "s-profile"];
+    var inApp = tabs.indexOf(id) !== -1;
+    $("tabbar").classList.toggle("show", inApp);
+    var btns = document.querySelectorAll(".tabbar button");
+    for (var j = 0; j < btns.length; j++) btns[j].classList.toggle("on", btns[j].getAttribute("data-tab") === id);
+    if (id === "s-home") renderHome();
+    if (id === "s-discover") renderDiscover();
+    if (id === "s-profile") renderProfile();
   }
 
-  function validateSignup() {
-    const name = document.getElementById('name').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const pass = document.getElementById('pass').value;
-    const okName = name.length >= 2;
-    const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    const okPass = pass.length >= 8;
-    setErr('name', okName || !name, 'Please enter your name');
-    setErr('email', okEmail || !email, 'Please enter a valid email address');
-    setErr('pass', okPass || !pass, 'Password must be at least 8 characters');
-    document.getElementById('next-genres').disabled = !(okName && okEmail && okPass);
+  // ---------- auth ----------
+  function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+  function setField(k, ok, msg) {
+    $("f-" + k).classList.toggle("error", !ok);
+    $("e-" + k).textContent = ok ? "" : msg;
   }
 
-  function setErr(k, ok, msg) {
-    document.getElementById('f-' + k).classList.toggle('error', !ok);
-    document.getElementById('e-' + k).textContent = ok ? '' : msg;
+  function refreshSignup() {
+    var name = $("name").value.trim();
+    var email = $("email").value.trim();
+    var pass = $("pass").value;
+    var okName = name.length >= 2;
+    var okEmail = validEmail(email);
+    var okPass = pass.length >= 8;
+    setField("name", okName || !name, "Please enter your name");
+    setField("email", okEmail || !email, "Please enter a valid email address");
+    setField("pass", okPass || !pass, "Password must be at least 8 characters");
+    $("btn-signup").disabled = !(okName && okEmail && okPass);
   }
 
-  function buildGenres() {
-    const wrap = document.getElementById('chips');
-    wrap.innerHTML = '';
-    GENRES.forEach(g => {
-      const b = document.createElement('button');
-      b.className = 'chip' + (picked.has(g) ? ' on' : '');
-      b.textContent = g;
-      b.onclick = () => {
-        picked.has(g) ? picked.delete(g) : picked.add(g);
-        b.classList.toggle('on');
-        document.getElementById('next-books').disabled = picked.size === 0;
-      };
+  function submitSignup() {
+    var name = $("name").value.trim();
+    var email = $("email").value.trim().toLowerCase();
+    var pass = $("pass").value;
+    if (state.users[email]) {
+      $("e-signup").textContent = "An account with this email already exists. Try logging in.";
+      return;
+    }
+    state.users[email] = { name: name, email: email, pass: pass, genres: [], shelf: {} };
+    state.session = email;
+    current = email;
+    pendingGenres = [];
+    save();
+    $("e-signup").textContent = "";
+    buildGenreChips();
+    show("s-genres");
+  }
+
+  function submitLogin() {
+    var email = $("l-email").value.trim().toLowerCase();
+    var pass = $("l-pass").value;
+    var u = state.users[email];
+    if (!u || u.pass !== pass) {
+      $("e-login").textContent = "Email or password is incorrect.";
+      return;
+    }
+    $("e-login").textContent = "";
+    state.session = email;
+    save();
+    $("l-pass").value = "";
+    show("s-home");
+  }
+
+  function logout() {
+    state.session = null;
+    save();
+    current = null;
+    ["name", "email", "pass", "l-email", "l-pass"].forEach(function (id) { $(id).value = ""; });
+    refreshSignup();
+    show("s-welcome");
+  }
+
+  // ---------- onboarding ----------
+  function buildGenreChips() {
+    pendingGenres = (user() && user().genres.slice()) || [];
+    var wrap = $("genre-chips");
+    wrap.innerHTML = "";
+    GENRES.forEach(function (g) {
+      var b = el("button", "chip" + (pendingGenres.indexOf(g) !== -1 ? " on" : ""), g);
+      b.addEventListener("click", function () {
+        var i = pendingGenres.indexOf(g);
+        if (i === -1) pendingGenres.push(g); else pendingGenres.splice(i, 1);
+        b.classList.toggle("on");
+        $("btn-genres").disabled = pendingGenres.length === 0;
+      });
+      wrap.appendChild(b);
+    });
+    $("btn-genres").disabled = pendingGenres.length === 0;
+  }
+
+  function finishOnboarding() {
+    var u = user();
+    if (u) { u.genres = pendingGenres.slice(); save(); }
+    show("s-home");
+    toast("Welcome to Dogeared, " + firstName(u && u.name) + "!");
+  }
+
+  // ---------- catalog ----------
+  function filterChips(container, selected, onPick) {
+    container.innerHTML = "";
+    var labels = ["All"];
+    GENRES.forEach(function (g) {
+      var inCatalog = CATALOG.some(function (b) { return b.g.indexOf(g) !== -1; });
+      if (inCatalog) labels.push(g);
+    });
+    labels.forEach(function (g) {
+      var b = el("button", "chip" + (g === selected ? " on" : ""), g);
+      b.addEventListener("click", function () { onPick(g); });
+      container.appendChild(b);
+    });
+  }
+
+  function matchesBook(b, query, genre) {
+    var q = query.trim().toLowerCase();
+    var textOk = !q || (b.t + " " + b.a).toLowerCase().indexOf(q) !== -1;
+    var genreOk = genre === "All" || b.g.indexOf(genre) !== -1;
+    return textOk && genreOk;
+  }
+
+  function bookRow(b, controls) {
+    var row = el("div", "book");
+    var cover = el("div", "cover", b.e);
+    cover.style.background = b.c;
+    var info = el("div", "book-info");
+    info.appendChild(el("h3", null, b.t));
+    info.appendChild(el("p", null, b.a + " · " + b.g.join(", ")));
+    info.appendChild(controls);
+    row.appendChild(cover);
+    row.appendChild(info);
+    return row;
+  }
+
+  function addControls(b) {
+    var u = user();
+    var row = el("div", "row-btns");
+    var on = u && u.shelf[b.id];
+    var add = el("button", "pill" + (on ? " on" : ""), on ? "✓ On shelf" : "+ Add to shelf");
+    add.addEventListener("click", function () {
+      if (!u) return;
+      if (u.shelf[b.id]) {
+        delete u.shelf[b.id];
+        toast("Removed " + b.t);
+      } else {
+        u.shelf[b.id] = "reading";
+        toast("Added " + b.t);
+      }
+      save();
+      renderCatalogs();
+    });
+    row.appendChild(add);
+    return row;
+  }
+
+  function renderOnboardingBooks() {
+    filterChips($("ob-filters"), obFilter, function (g) { obFilter = g; renderOnboardingBooks(); });
+    var list = $("ob-list");
+    list.innerHTML = "";
+    var q = $("ob-search").value;
+    var hits = CATALOG.filter(function (b) { return matchesBook(b, q, obFilter); });
+    if (!hits.length) list.appendChild(el("div", "empty", "No books match your search."));
+    hits.forEach(function (b) { list.appendChild(bookRow(b, addControls(b))); });
+  }
+
+  function renderDiscover() {
+    filterChips($("d-filters"), dFilter, function (g) { dFilter = g; renderDiscover(); });
+    var list = $("d-list");
+    list.innerHTML = "";
+    var q = $("d-search").value;
+    var hits = CATALOG.filter(function (b) { return matchesBook(b, q, dFilter); });
+    if (!hits.length) list.appendChild(el("div", "empty", "No books match your search."));
+    hits.forEach(function (b) { list.appendChild(bookRow(b, addControls(b))); });
+  }
+
+  function renderCatalogs() {
+    if ($("s-discover").classList.contains("active")) renderDiscover();
+    if ($("s-books").classList.contains("active")) renderOnboardingBooks();
+    if ($("s-home").classList.contains("active")) renderHome();
+  }
+
+  // ---------- home ----------
+  function shelfRow(b, status) {
+    var u = user();
+    var controls = el("div", "row-btns");
+    var toggle = el("button", "pill" + (status === "finished" ? " on" : ""),
+      status === "finished" ? "✓ Finished" : "Mark finished");
+    toggle.addEventListener("click", function () {
+      u.shelf[b.id] = status === "finished" ? "reading" : "finished";
+      save();
+      renderHome();
+      toast(u.shelf[b.id] === "finished" ? "Nice, finished " + b.t : "Back to reading");
+    });
+    var remove = el("button", "pill muted", "Remove");
+    remove.addEventListener("click", function () {
+      delete u.shelf[b.id];
+      save();
+      renderHome();
+      toast("Removed " + b.t);
+    });
+    controls.appendChild(toggle);
+    controls.appendChild(remove);
+    return bookRow(b, controls);
+  }
+
+  function renderHome() {
+    var u = user();
+    if (!u) return;
+    $("greet").textContent = "Hi, " + firstName(u.name);
+    $("home-avatar").textContent = initial(u.name);
+    var reading = [], finished = [];
+    Object.keys(u.shelf).forEach(function (id) {
+      var b = bookById(id);
+      if (!b) return;
+      (u.shelf[id] === "finished" ? finished : reading).push(b);
+    });
+    $("st-shelf").textContent = reading.length + finished.length;
+    $("st-reading").textContent = reading.length;
+    $("st-finished").textContent = finished.length;
+
+    var rl = $("home-reading"), fl = $("home-finished");
+    rl.innerHTML = ""; fl.innerHTML = "";
+    if (!reading.length) rl.appendChild(el("div", "empty", "Nothing on your shelf yet. Find something in Discover."));
+    reading.forEach(function (b) { rl.appendChild(shelfRow(b, "reading")); });
+    if (!finished.length) fl.appendChild(el("div", "empty", "Books you finish will show up here."));
+    finished.forEach(function (b) { fl.appendChild(shelfRow(b, "finished")); });
+  }
+
+  // ---------- profile ----------
+  function renderProfile() {
+    var u = user();
+    if (!u) return;
+    $("p-name").value = u.name;
+    $("e-p-name").textContent = "";
+    $("prof-avatar").textContent = initial(u.name);
+    var wrap = $("p-genres");
+    wrap.innerHTML = "";
+    GENRES.forEach(function (g) {
+      var b = el("button", "chip" + (u.genres.indexOf(g) !== -1 ? " on" : ""), g);
+      b.addEventListener("click", function () {
+        var i = u.genres.indexOf(g);
+        if (i === -1) u.genres.push(g); else u.genres.splice(i, 1);
+        save();
+        b.classList.toggle("on");
+      });
       wrap.appendChild(b);
     });
   }
 
-  function buildBooks() { renderBooks(); }
-
-  function renderBooks() {
-    const q = document.getElementById('search').value.toLowerCase();
-    const list = document.getElementById('book-list');
-    list.innerHTML = '';
-    BOOKS.filter(b => (b.t + ' ' + b.a).toLowerCase().includes(q)).forEach(b => {
-      const row = document.createElement('div');
-      row.className = 'book';
-      row.innerHTML = `
-        <div class="cover" style="background:${b.g}">${b.e}</div>
-        <div class="book-info"><h3></h3><p></p>
-          <button class="add ${shelf.has(b.t) ? 'added' : ''}">${shelf.has(b.t) ? '✓ Added' : '+ Add to shelf'}</button>
-        </div>`;
-      row.querySelector('h3').textContent = b.t;
-      row.querySelector('p').textContent = b.a;
-      row.querySelector('button').onclick = () => {
-        shelf.has(b.t) ? shelf.delete(b.t) : shelf.add(b.t);
-        renderBooks();
-      };
-      list.appendChild(row);
-    });
+  function saveName() {
+    var u = user();
+    var name = $("p-name").value.trim();
+    if (name.length < 2) { $("e-p-name").textContent = "Please enter your name"; return; }
+    u.name = name;
+    save();
+    renderProfile();
+    toast("Name saved");
   }
 
-  function finish() {
-    const name = document.getElementById('name').value.trim() || 'there';
-    document.getElementById('greet').textContent = 'Hi, ' + name.split(' ')[0];
-    document.getElementById('avatar').textContent = name[0].toUpperCase();
-    document.getElementById('st-shelf').textContent = shelf.size;
-    document.getElementById('st-genres').textContent = picked.size;
-    const sl = document.getElementById('shelf-list');
-    sl.innerHTML = shelf.size ? '' : '<div class="empty">Your shelf is empty. Go find something to dog-ear.</div>';
-    BOOKS.filter(b => shelf.has(b.t)).forEach(b => {
-      const row = document.createElement('div');
-      row.className = 'book';
-      row.innerHTML = `<div class="cover" style="background:${b.g}">${b.e}</div>
-        <div class="book-info"><h3></h3><p></p></div>`;
-      row.querySelector('h3').textContent = b.t;
-      row.querySelector('p').textContent = b.a;
-      sl.appendChild(row);
-    });
-    go('s-home');
+  // ---------- wiring ----------
+  function wire() {
+    var goBtns = document.querySelectorAll("[data-go]");
+    for (var i = 0; i < goBtns.length; i++) {
+      goBtns[i].addEventListener("click", function (e) { show(e.currentTarget.getAttribute("data-go")); });
+    }
+    var tabs = document.querySelectorAll(".tabbar button");
+    for (var j = 0; j < tabs.length; j++) {
+      tabs[j].addEventListener("click", function (e) { show(e.currentTarget.getAttribute("data-tab")); });
+    }
+    ["name", "email", "pass"].forEach(function (id) { $(id).addEventListener("input", refreshSignup); });
+    $("btn-signup").addEventListener("click", submitSignup);
+    $("btn-login").addEventListener("click", submitLogin);
+    $("l-pass").addEventListener("keydown", function (e) { if (e.key === "Enter") submitLogin(); });
+    $("btn-genres").addEventListener("click", function () { show("s-books"); renderOnboardingBooks(); });
+    $("btn-finish").addEventListener("click", finishOnboarding);
+    $("ob-search").addEventListener("input", renderOnboardingBooks);
+    $("d-search").addEventListener("input", renderDiscover);
+    $("btn-save-name").addEventListener("click", saveName);
+    $("btn-logout").addEventListener("click", logout);
   }
 
-  buildGenres();
+  load();
+  wire();
+  if (user()) show("s-home"); else show("s-welcome");
+})();
 </script>
 </body>
 </html>
